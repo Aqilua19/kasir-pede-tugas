@@ -1,0 +1,21 @@
+{
+  "name": "Boulangerie Heritage",
+  "short_name": "BH Systems",
+  "description": "Bakery Management System for Boulangerie Heritage",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8B4513",
+  "icons": [
+    {
+      "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuCuC-t0tGmqNwDrbBsjfSiytrDsUIojBQoQxVq2gTGJUQHuyXAY3YOCRadWM4eafvuI2w8TdJXmGu7Yjv-o5eElGKlCMRZs7-VklUweO4APLN_OdHoUGtFnDFLaL4Lp70PvPU-_it6RqR6VssdsM9k4p2k0eskFORuanZ4tk74C_dvs14DGjPYQmaDw5mM9VzKUnjcCupvxHROc6C__V77koCZ_P2v1bMQTlv4vyhMcL2UDZZUdw-CmjG2B2K_rfI3kMtfLzEYMpco",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuCuC-t0tGmqNwDrbBsjfSiytrDsUIojBQoQxVq2gTGJUQHuyXAY3YOCRadWM4eafvuI2w8TdJXmGu7Yjv-o5eElGKlCMRZs7-VklUweO4APLN_OdHoUGtFnDFLaL4Lp70PvPU-_it6RqR6VssdsM9k4p2k0eskFORuanZ4tk74C_dvs14DGjPYQmaDw5mM9VzKUnjcCupvxHROc6C__V77koCZ_P2v1bMQTlv4vyhMcL2UDZZUdw-CmjG2B2K_rfI3kMtfLzEYMpco",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

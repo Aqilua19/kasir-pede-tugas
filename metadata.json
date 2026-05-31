@@ -1,0 +1,6 @@
+{
+  "name": "Boulangerie Heritage Systems",
+  "description": "A sophisticated bakery management portal and POS terminal with PWA support and a full-stack JSON backend.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

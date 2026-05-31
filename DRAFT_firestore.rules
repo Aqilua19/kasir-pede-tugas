@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    
+    function isOwner() {
+      return isSignedIn() && request.auth.token.email == 'alvaepep849@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validations ---
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'price', 'category']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.price is number && data.price >= 0 &&
+             data.category is string && data.category.size() <= 100 &&
+             (data.get('stock', 0) is number) &&
+             (data.get('unit', '') is string) &&
+             (data.get('image', '') is string) &&
+             (data.get('description', '') is string);
+    }
+
+    function isValidMaterial(data) {
+      return data.keys().hasAll(['id', 'name', 'quantity']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.quantity is number && data.quantity >= 0 &&
+             (data.get('status', '') is string) &&
+             (data.get('category', '') is string) &&
+             (data.get('image', '') is string);
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'date', 'amount']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.amount is number && data.amount >= 0 &&
+             data.date is string && // Simplified for now since frontend sends string dates
+             (data.get('cartItems', []) is list);
+    }
+
+    function isValidProfile(data) {
+       return (data.get('email', '') is string) &&
+              (data.get('phone', '') is string) &&
+              (data.get('image', '') is string);
+    }
+
+    // --- Collection Matches ---
+    match /products/{productId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner() && isValidProduct(incoming()) && isValidId(productId);
+      allow update: if isOwner() && isValidProduct(incoming()) && (
+        // Action: Generic Edit
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'price', 'category', 'image', 'stock', 'unit', 'description']) ||
+        // Action: Stock Update Only (Staff/Owner)
+        incoming().diff(existing()).affectedKeys().hasOnly(['stock'])
+      );
+      allow delete: if isOwner();
+    }
+
+    match /materials/{materialId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner() && isValidMaterial(incoming()) && isValidId(materialId);
+      allow update: if isOwner() && isValidMaterial(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'quantity', 'status', 'category', 'image']);
+      allow delete: if isOwner();
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidTransaction(incoming()) && isValidId(transactionId);
+      allow update, delete: if isOwner(); // Usually transactions are immutable, but allowing owner to correct logs
+    }
+
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner() && (docId == 'profile' ? isValidProfile(incoming()) : true);
+    }
+  }
+}

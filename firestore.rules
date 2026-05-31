@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      // Temporarily allowing all for "no login" mode as requested
+      return true; 
+    }
+    
+    function isOwner() {
+      // In "no login" mode, we treat everyone as capable or simplify checks
+      return true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[#a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validations ---
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'price', 'category']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.price is number && data.price >= 0 &&
+             data.category is string && data.category.size() <= 100 &&
+             (data.get('stock', 0) is number) &&
+             (data.get('unit', '') is string) &&
+             (data.get('image', '') is string) &&
+             (data.get('description', '') is string) &&
+             data.keys().size() <= 9; // Hardened against shadow fields
+    }
+
+    function isValidMaterial(data) {
+      return data.keys().hasAll(['id', 'name', 'quantity']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.quantity is number && data.quantity >= 0 &&
+             (data.get('status', '') is string) &&
+             (data.get('category', '') is string) &&
+             (data.get('image', '') is string) &&
+             (data.get('price', 0) is number) &&
+             data.keys().size() <= 8;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'date', 'amount']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.amount is number && data.amount >= 0 &&
+             data.date is string && 
+             (data.get('cartItems', []) is list) &&
+             (data.get('status', '') is string) &&
+             (data.get('type', '') is string) &&
+             (data.get('items', 0) is number) &&
+             data.keys().size() <= 12;
+    }
+
+    function isValidProfile(data) {
+       return data.keys().hasAll(['email', 'phone']) &&
+              data.email is string &&
+              data.phone is string &&
+              (data.get('image', '') is string) &&
+              data.keys().size() <= 3;
+    }
+
+    // --- Collection Matches ---
+    match /products/{productId} {
+      allow read, write: if true;
+    }
+
+    match /materials/{materialId} {
+      allow read, write: if true;
+    }
+
+    match /transactions/{transactionId} {
+      allow read, write: if true;
+    }
+
+    match /settings/{docId} {
+      allow read, write: if true;
+    }
+  }
+}
